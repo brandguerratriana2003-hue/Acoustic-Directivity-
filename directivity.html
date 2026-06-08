@@ -1,0 +1,1506 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diagrama de Directividad - Acústica</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;500;700&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0c10;
+    --surface: #111318;
+    --surface2: #181c24;
+    --border: #2a3040;
+    --accent: #00d4a0;
+    --accent2: #0088ff;
+    --warn: #ff6b35;
+    --text: #d4dce8;
+    --text-dim: #5a6a80;
+    --text-bright: #f0f4ff;
+    --mono: 'IBM Plex Mono', monospace;
+    --sans: 'IBM Plex Sans', sans-serif;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    grid-template-rows: 56px 1fr;
+  }
+
+  /* HEADER */
+  header {
+    grid-column: 1 / -1;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 0 24px;
+    gap: 16px;
+  }
+
+  .logo-mark {
+    width: 32px; height: 32px;
+    background: var(--accent);
+    clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+    flex-shrink: 0;
+  }
+
+  header h1 {
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-bright);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  header span {
+    font-size: 11px;
+    color: var(--text-dim);
+    font-family: var(--mono);
+  }
+
+  .header-right {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .badge {
+    background: rgba(0,212,160,0.12);
+    border: 1px solid rgba(0,212,160,0.3);
+    color: var(--accent);
+    font-family: var(--mono);
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 2px;
+    letter-spacing: 0.1em;
+  }
+
+  /* PANEL IZQUIERDO */
+  .panel {
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .panel::-webkit-scrollbar { width: 4px; }
+  .panel::-webkit-scrollbar-track { background: transparent; }
+  .panel::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  .section {
+    padding: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .section-title {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* Import REW */
+  .drop-zone {
+    border: 1px dashed var(--border);
+    border-radius: 4px;
+    padding: 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+  }
+
+  .drop-zone:hover, .drop-zone.drag-over {
+    border-color: var(--accent);
+    background: rgba(0,212,160,0.05);
+  }
+
+  .drop-zone input[type="file"] {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+    width: 100%;
+    height: 100%;
+  }
+
+  .drop-icon {
+    font-size: 24px;
+    margin-bottom: 8px;
+    opacity: 0.5;
+  }
+
+  .drop-zone p {
+    font-size: 12px;
+    color: var(--text-dim);
+    line-height: 1.5;
+  }
+
+  .drop-zone strong {
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  .rew-info {
+    margin-top: 10px;
+    padding: 8px 10px;
+    background: rgba(0,136,255,0.08);
+    border: 1px solid rgba(0,136,255,0.2);
+    border-radius: 3px;
+    font-size: 10px;
+    font-family: var(--mono);
+    color: var(--accent2);
+    line-height: 1.6;
+  }
+
+  /* Band selector */
+  .band-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+
+  .band-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    font-family: var(--mono);
+    font-size: 10px;
+    padding: 6px 4px;
+    border-radius: 3px;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.15s;
+    position: relative;
+  }
+
+  .band-btn:hover {
+    border-color: var(--accent);
+    color: var(--text);
+  }
+
+  .band-btn.active {
+    background: rgba(0,212,160,0.15);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .band-btn.has-data::after {
+    content: '';
+    position: absolute;
+    top: 3px; right: 3px;
+    width: 4px; height: 4px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  /* Tabla de datos */
+  .table-header {
+    display: grid;
+    grid-template-columns: 48px 1fr 1fr 1fr;
+    gap: 4px;
+    padding: 4px 6px;
+    background: var(--bg);
+    border-radius: 3px 3px 0 0;
+    border: 1px solid var(--border);
+    border-bottom: none;
+  }
+
+  .table-header span {
+    font-family: var(--mono);
+    font-size: 9px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .table-body {
+    border: 1px solid var(--border);
+    border-radius: 0 0 3px 3px;
+    overflow: hidden;
+    max-height: 350px;
+    overflow-y: auto;
+  }
+
+  .table-body::-webkit-scrollbar { width: 3px; }
+  .table-body::-webkit-scrollbar-thumb { background: var(--border); }
+
+  .data-row {
+    display: grid;
+    grid-template-columns: 48px 1fr 1fr 1fr;
+    gap: 4px;
+    padding: 2px 6px;
+    border-bottom: 1px solid rgba(42,48,64,0.5);
+    align-items: center;
+  }
+
+  .data-row:hover { background: rgba(255,255,255,0.02); }
+
+  .data-row .angle-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text-dim);
+  }
+
+  .data-row input {
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid transparent;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 11px;
+    width: 100%;
+    padding: 3px 2px;
+    transition: border-color 0.15s;
+    outline: none;
+  }
+
+  .data-row input:focus {
+    border-bottom-color: var(--accent);
+    background: rgba(0,212,160,0.04);
+  }
+
+  .data-row input::placeholder {
+    color: var(--border);
+  }
+
+  /* Botones de acción */
+  .btn {
+    width: 100%;
+    padding: 9px 16px;
+    border: 1px solid;
+    border-radius: 3px;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-transform: uppercase;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #000;
+    font-weight: 600;
+  }
+
+  .btn-primary:hover {
+    background: #00f0b8;
+    box-shadow: 0 0 20px rgba(0,212,160,0.3);
+  }
+
+  .btn-ghost {
+    background: transparent;
+    border-color: var(--border);
+    color: var(--text-dim);
+  }
+
+  .btn-ghost:hover {
+    border-color: var(--text-dim);
+    color: var(--text);
+  }
+
+  .btn-danger {
+    background: transparent;
+    border-color: rgba(255,107,53,0.4);
+    color: var(--warn);
+    font-size: 10px;
+  }
+
+  .btn-danger:hover {
+    background: rgba(255,107,53,0.1);
+  }
+
+  .btn-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  /* CONFIG */
+  .config-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .field label {
+    font-family: var(--mono);
+    font-size: 9px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .field input, .field select {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 6px 8px;
+    border-radius: 3px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  .field input:focus, .field select:focus {
+    border-color: var(--accent);
+  }
+
+  .field select option { background: var(--surface); }
+
+  /* Overlay de color multi-banda */
+  .overlay-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+  }
+
+  .overlay-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text-dim);
+  }
+
+  .color-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* ÁREA PRINCIPAL - CANVAS */
+  .main {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .toolbar {
+    padding: 10px 20px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .toolbar-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .view-btn {
+    padding: 5px 12px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-dim);
+    font-family: var(--mono);
+    font-size: 10px;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .view-btn:hover { border-color: var(--accent); color: var(--text); }
+  .view-btn.active { background: rgba(0,212,160,0.15); border-color: var(--accent); color: var(--accent); }
+
+  .export-btn {
+    margin-left: auto;
+    padding: 5px 14px;
+    background: rgba(0,136,255,0.15);
+    border: 1px solid rgba(0,136,255,0.4);
+    color: var(--accent2);
+    font-family: var(--mono);
+    font-size: 10px;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .export-btn:hover {
+    background: rgba(0,136,255,0.25);
+    box-shadow: 0 0 12px rgba(0,136,255,0.2);
+  }
+
+  .canvas-area {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  canvas {
+    max-width: 100%;
+    max-height: 100%;
+  }
+
+  .empty-state {
+    text-align: center;
+    opacity: 0.4;
+  }
+
+  .empty-state .icon {
+    font-size: 48px;
+    margin-bottom: 16px;
+  }
+
+  .empty-state p {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text-dim);
+    line-height: 1.8;
+  }
+
+  /* Stats bar */
+  .stats-bar {
+    padding: 8px 20px;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 24px;
+    align-items: center;
+  }
+
+  .stat {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+
+  .stat-label {
+    font-family: var(--mono);
+    font-size: 9px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .stat-value {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--text-bright);
+    font-weight: 600;
+  }
+
+  .stat-value.accent { color: var(--accent); }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 12px 16px;
+    border-radius: 3px;
+    transform: translateY(60px);
+    opacity: 0;
+    transition: all 0.25s;
+    z-index: 100;
+    max-width: 280px;
+  }
+
+  .toast.show {
+    transform: translateY(0);
+    opacity: 1;
+  }
+
+  .toast.error { border-left-color: var(--warn); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-mark"></div>
+  <div>
+    <h1>Analizador de Directividad Acústica</h1>
+    <span>Bandas de Octava - REW Compatible</span>
+  </div>
+  <div class="header-right">
+    <span class="badge">36 puntos / 360°</span>
+    <span class="badge" style="border-color:rgba(0,136,255,0.3);background:rgba(0,136,255,0.1);color:var(--accent2)">REW</span>
+  </div>
+</header>
+
+<div class="panel">
+
+  <div class="section">
+    <div class="section-title">Importar REW</div>
+    <div class="drop-zone" id="dropZone">
+      <input type="file" id="rewFile" accept=".txt,.csv,.mdat" multiple>
+      <div class="drop-icon">&#128190;</div>
+      <p>Arrastra archivos <strong>.txt</strong> de REW<br>o haz clic para seleccionar</p>
+    </div>
+    <div class="rew-info">
+      Formato esperado REW:<br>
+      Puedes subir barridos por ángulo<br>
+      (ej: "0.txt", "10.txt") o tablas de datos.
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Banda de Octava</div>
+    <div class="band-grid" id="bandGrid"></div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Datos - <span id="currentBandLabel" style="color:var(--text)">Selecciona banda</span></div>
+    <div class="table-header">
+      <span>Grados</span>
+      <span>SPL (dB)</span>
+      <span>Presión (Pa)</span>
+      <span>Norm. (dB)</span>
+    </div>
+    <div class="table-body" id="tableBody"></div>
+    <div style="display:flex;gap:6px;margin-top:8px">
+      <button class="btn btn-ghost btn-danger" onclick="clearCurrentBand()" style="flex:1">Limpiar banda</button>
+      <button class="btn btn-ghost" onclick="autoCalcNorm()" style="flex:1">Calc. Norm.</button>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Configuración</div>
+    <div class="config-grid">
+      <div class="field">
+        <label>Fuente</label>
+        <input type="text" id="cfgSource" placeholder="Altavoz A" value="">
+      </div>
+      <div class="field">
+        <label>Escala dB</label>
+        <select id="cfgScale">
+          <option value="10">±10 dB</option>
+          <option value="20">±20 dB</option>
+          <option value="30" selected>±30 dB</option>
+          <option value="40">±40 dB</option>
+          <option value="50">±50 dB</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Modo</label>
+        <select id="cfgMode">
+          <option value="normalized">Normalizado (dB rel.)</option>
+          <option value="spl">SPL absoluto (dB)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Suavizado</label>
+        <select id="cfgSmooth">
+          <option value="0">Sin suavizado</option>
+          <option value="1">1/3 octava</option>
+          <option value="3">1 octava</option>
+        </select>
+      </div>
+    </div>
+    <div style="margin-top:10px">
+      <label style="font-family:var(--mono);font-size:9px;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.08em;display:flex;align-items:center;gap:8px;cursor:pointer">
+        <input type="checkbox" id="cfgOverlay" style="accent-color:var(--accent)"> Superponer todas las bandas
+      </label>
+    </div>
+  </div>
+
+  <div class="section" id="overlayLegend" style="display:none">
+    <div class="section-title">Bandas superpuestas</div>
+    <div class="overlay-grid" id="overlayGrid"></div>
+  </div>
+
+  <div class="section" style="margin-top:auto">
+    <div class="section-title">Acciones</div>
+    <div style="display:flex;flex-direction:column;gap:6px">
+      <button class="btn btn-primary" onclick="renderAll()">Actualizar diagrama</button>
+      <div class="btn-row">
+        <button class="btn btn-ghost" onclick="exportCSV()">Exportar CSV</button>
+        <button class="btn btn-ghost" onclick="exportPNG()">Exportar PNG</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="main">
+  <div class="toolbar">
+    <span class="toolbar-label">Vista:</span>
+    <button class="view-btn active" onclick="setView('polar')" id="vbPolar">Polar</button>
+    <button class="view-btn" onclick="setView('cartesian')" id="vbCartesian">Cartesiana</button>
+    <button class="view-btn" onclick="setView('waterfall')" id="vbWaterfall">Cascada bandas</button>
+    <button class="export-btn" onclick="exportPNG()">&#8659; PNG</button>
+  </div>
+
+  <div class="canvas-area" id="canvasArea">
+    <div class="empty-state" id="emptyState">
+      <div class="icon">&#9685;</div>
+      <p>Importa archivos de REW o ingresa datos<br>manualmente para visualizar el diagrama.<br><br>Selecciona una banda y añade mediciones.</p>
+    </div>
+    <canvas id="polarCanvas" style="display:none"></canvas>
+  </div>
+
+  <div class="stats-bar" id="statsBar">
+    <div class="stat">
+      <span class="stat-label">Banda activa</span>
+      <span class="stat-value accent" id="statBand">-</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label">SPL máx.</span>
+      <span class="stat-value" id="statMax">-</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label">Ángulo máx.</span>
+      <span class="stat-value" id="statAngleMax">-</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label">SPL mín.</span>
+      <span class="stat-value" id="statMin">-</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label">Índice DI</span>
+      <span class="stat-value accent" id="statDI">-</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label">Factor Q</span>
+      <span class="stat-value" id="statQ">-</span>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── CONSTANTES Y ESTADO ─────────────────────────────────────────
+const BANDS = [63, 125, 250, 500, 1000, 2000, 4000, 8000, 16000];
+const BAND_LABELS = ['63Hz','125Hz','250Hz','500Hz','1kHz','2kHz','4kHz','8kHz','16kHz'];
+const ANGLES = Array.from({length:36}, (_,i) => i * 10);
+const BAND_COLORS = ['#00d4a0','#0088ff','#ff6b35','#a855f7','#eab308','#ec4899','#06b6d4','#84cc16','#f97316'];
+
+let currentBand = null;
+let currentView = 'polar';
+let data = {};
+let sweepsCache = {}; 
+
+BANDS.forEach(b => {
+  data[b] = { spl: new Array(36).fill(''), pa: new Array(36).fill(''), norm: new Array(36).fill('') };
+});
+
+// ─── INIT ────────────────────────────────────────────────────────
+function init() {
+  buildBandGrid();
+  buildTable();
+  
+  document.getElementById('cfgOverlay').addEventListener('change', toggleOverlay);
+  document.getElementById('cfgMode').addEventListener('change', renderAll);
+  document.getElementById('cfgScale').addEventListener('change', renderAll);
+  
+  document.getElementById('cfgSmooth').addEventListener('change', () => {
+    if (Object.keys(sweepsCache).length > 0) {
+      recalculateFromSweeps();
+      showToast('Suavizado aplicado espacialmente');
+    }
+  });
+
+  const dz = document.getElementById('dropZone');
+  dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drag-over'); });
+  dz.addEventListener('dragleave', () => dz.classList.remove('drag-over'));
+  dz.addEventListener('drop', e => { e.preventDefault(); dz.classList.remove('drag-over'); handleFiles(e.dataTransfer.files); });
+  document.getElementById('rewFile').addEventListener('change', e => handleFiles(e.target.files));
+}
+
+// ─── GRID Y TABLA ────────────────────────────────────────────────
+function buildBandGrid() {
+  const grid = document.getElementById('bandGrid');
+  grid.innerHTML = '';
+  BANDS.forEach((b, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'band-btn';
+    btn.textContent = BAND_LABELS[i];
+    btn.dataset.band = b;
+    btn.onclick = () => selectBand(b);
+    grid.appendChild(btn);
+  });
+}
+
+function selectBand(band) {
+  currentBand = band;
+  document.querySelectorAll('.band-btn').forEach(b => {
+    b.classList.toggle('active', parseInt(b.dataset.band) === band);
+  });
+  document.getElementById('currentBandLabel').textContent = BAND_LABELS[BANDS.indexOf(band)];
+  buildTable();
+  renderAll();
+  updateStats();
+}
+
+function buildTable() {
+  const body = document.getElementById('tableBody');
+  body.innerHTML = '';
+  if (!currentBand) return;
+
+  const d = data[currentBand];
+  ANGLES.forEach((angle, i) => {
+    const row = document.createElement('div');
+    row.className = 'data-row';
+
+    const labelCell = document.createElement('span');
+    labelCell.className = 'angle-label';
+    labelCell.textContent = angle + '°';
+    row.appendChild(labelCell);
+
+    ['spl','pa','norm'].forEach(field => {
+      const inp = document.createElement('input');
+      inp.type = 'number';
+      inp.step = '0.01';
+      inp.placeholder = field === 'spl' ? '65.0' : field === 'pa' ? '0.036' : '0.0';
+      inp.value = d[field][i] !== '' ? d[field][i] : '';
+      inp.dataset.field = field;
+      inp.dataset.index = i;
+      
+      inp.addEventListener('input', e => {
+        d[field][i] = e.target.value === '' ? '' : parseFloat(e.target.value);
+        updateBandHasData(currentBand);
+        if (field === 'spl' || field === 'pa') autoCalcNormSingle(i);
+        renderAll();
+        updateStats();
+      });
+      row.appendChild(inp);
+    });
+    body.appendChild(row);
+  });
+}
+
+function refreshTableValues() {
+  if (!currentBand) return;
+  const d = data[currentBand];
+  const rows = document.querySelectorAll('.data-row');
+  rows.forEach((row, i) => {
+    const inputs = row.querySelectorAll('input');
+    inputs[0].value = d.spl[i] !== '' ? d.spl[i] : '';
+    inputs[1].value = d.pa[i] !== '' ? d.pa[i] : '';
+    inputs[2].value = d.norm[i] !== '' ? d.norm[i] : '';
+  });
+}
+
+// ─── NORMALIZACIÓN ───────────────────────────────────────────────
+// p(Pa) = p_ref * 10^(SPL/20), p_ref = 20e-6 Pa  (según diapositivas)
+const P_REF = 0.00002;
+
+function splToPa(spl) {
+  return P_REF * Math.pow(10, spl / 20);
+}
+
+function autoCalcNormBand(band) {
+  const d = data[band];
+  const splVals = d.spl.filter(v => v !== '');
+  if (splVals.length > 0) {
+    const maxSPL = Math.max(...splVals);
+    d.norm = d.spl.map(v => v !== '' ? parseFloat((v - maxSPL).toFixed(2)) : '');
+    // Recalcular Pa desde SPL donde no haya Pa manual
+    d.pa = d.spl.map((v, i) => {
+      if (v === '') return '';
+      // Si ya hay un Pa válido ingresado manualmente, no sobreescribir
+      // (Pa manual tiene prioridad solo si ya existía antes de este cálculo)
+      return parseFloat(splToPa(v).toFixed(6));
+    });
+  }
+}
+
+function autoCalcNorm() {
+  if (!currentBand) return;
+  autoCalcNormBand(currentBand);
+  refreshTableValues();
+  renderAll();
+  showToast('Normalización calculada (ref. 0°→max)');
+}
+
+function autoCalcNormSingle(idx) {
+  if (!currentBand) return;
+  const d = data[currentBand];
+  const splVals = d.spl.filter(v => v !== '');
+  if (!splVals.length) return;
+  const maxSPL = Math.max(...splVals);
+  d.norm = d.spl.map(v => v !== '' ? parseFloat((v - maxSPL).toFixed(2)) : '');
+  // Recalcular Pa para el índice modificado
+  if (d.spl[idx] !== '') {
+    d.pa[idx] = parseFloat(splToPa(d.spl[idx]).toFixed(6));
+  }
+}
+
+function updateBandHasData(band) {
+  const hasData = data[band].spl.some(v => v !== '');
+  const btn = document.querySelector(`.band-btn[data-band="${band}"]`);
+  if (btn) btn.classList.toggle('has-data', hasData);
+}
+
+function clearCurrentBand() {
+  if (!currentBand) return;
+  data[currentBand] = { spl: new Array(36).fill(''), pa: new Array(36).fill(''), norm: new Array(36).fill('') };
+  buildTable();
+  updateBandHasData(currentBand);
+  renderAll();
+  showToast('Banda purgada con éxito');
+}
+
+// ─── IMPORTACIÓN DE ARCHIVOS ──────────────────────────────────────
+function handleFiles(files) {
+  const fileArray = Array.from(files).sort((a, b) => a.name.localeCompare(b.name, undefined, {numeric: true}));
+  let processedCount = 0;
+  let hasSweeps = false;
+
+  fileArray.forEach(file => {
+    const reader = new FileReader();
+    reader.onload = e => {
+      const wasSweep = parseREWFile(e.target.result, file.name);
+      if (wasSweep) hasSweeps = true;
+      
+      processedCount++;
+      if (processedCount === fileArray.length) {
+        if (hasSweeps) {
+          recalculateFromSweeps();
+        } else {
+          BANDS.forEach(b => autoCalcNormBand(b));
+          if (!currentBand) selectBand(BANDS[0]);
+          else { buildTable(); renderAll(); }
+        }
+        showToast(`${fileArray.length} archivo(s) decodificado(s)`);
+      }
+    };
+    reader.readAsText(file);
+  });
+}
+
+function parseREWFile(text, filename) {
+  const lines = text.split(/\r?\n|\r/).map(l => l.trim()).filter(l => l && !l.startsWith('*') && !l.startsWith('#'));
+
+  const isSweep = text.toLowerCase().includes('freq') || 
+                 (lines[0] && lines[0].split(/[\s\t]+/).length >= 2 && parseFloat(lines[0].replace(',','.').split(/[\s\t]+/)[0]) > 10);
+
+  if (isSweep) {
+    let angle = 0;
+    const match = filename.match(/-?\d+(\.\d+)?/);
+    if (match) {
+      angle = parseFloat(match[0]);
+      if (angle < 0) angle += 360;
+      angle = Math.round(angle / 10) * 10 % 360;
+    }
+
+    const sweep = [];
+    lines.forEach(line => {
+      const parts = line.split(/[\s\t]+/).filter(p => p !== '');
+      if (parts.length >= 2) {
+        const freq = parseFloat(parts[0].replace(',', '.'));
+        const spl = parseFloat(parts[1].replace(',', '.'));
+        if (!isNaN(freq) && !isNaN(spl)) sweep.push({ freq, spl });
+      }
+    });
+
+    if (sweep.length > 0) sweepsCache[angle] = sweep;
+    return true;
+    
+  } else {
+    let detectedBand = null;
+    const nameCheck = filename.toLowerCase();
+    BAND_LABELS.forEach((label, i) => {
+      const hz = label.toLowerCase().replace('hz','').replace('k','000');
+      if (nameCheck.includes(hz) || nameCheck.includes(BANDS[i].toString())) detectedBand = BANDS[i];
+    });
+
+    const parsed = [];
+    lines.forEach(line => {
+      const parts = line.split(/[\s\t]+/).filter(p => p !== '');
+      if (parts.length >= 2) {
+        const angle = parseFloat(parts[0].replace(',', '.'));
+        const spl = parseFloat(parts[1].replace(',', '.'));
+        if (!isNaN(angle) && !isNaN(spl) && angle >= 0 && angle < 360) {
+          const pa = parts[2] ? parseFloat(parts[2].replace(',', '.')) : null;
+          const norm = parts[3] ? parseFloat(parts[3].replace(',', '.')) : null;
+          parsed.push({ angle, spl, pa, norm });
+        }
+      }
+    });
+
+    if (!parsed.length) return false;
+
+    if (!detectedBand) {
+      if (currentBand) detectedBand = currentBand;
+      else {
+        BAND_LABELS.forEach((label, i) => {
+          if (text.includes(label) || text.includes(BANDS[i].toString() + ' Hz')) detectedBand = BANDS[i];
+        });
+        if (!detectedBand) detectedBand = BANDS[0];
+      }
+    }
+
+    const d = data[detectedBand];
+    parsed.forEach(pt => {
+      const roundedAngle = Math.round(pt.angle / 10) * 10;
+      const idx = ANGLES.indexOf(roundedAngle % 360);
+      if (idx >= 0) {
+        d.spl[idx] = parseFloat(pt.spl.toFixed(2));
+        if (pt.pa !== null && !isNaN(pt.pa)) d.pa[idx] = parseFloat(pt.pa.toFixed(4));
+        if (pt.norm !== null && !isNaN(pt.norm)) d.norm[idx] = parseFloat(pt.norm.toFixed(2));
+      }
+    });
+
+    updateBandHasData(detectedBand);
+    return false;
+  }
+}
+
+// ─── PROCESAMIENTO ESPACIAL Y SUAVIZADO ───────────────────────────
+function recalculateFromSweeps() {
+  const smoothType = document.getElementById('cfgSmooth').value;
+  
+  BANDS.forEach(band => {
+    Object.keys(sweepsCache).forEach(angleStr => {
+      const angle = parseInt(angleStr);
+      const angleIdx = ANGLES.indexOf(angle);
+      if (angleIdx === -1) return;
+      
+      const sweep = sweepsCache[angle];
+      const bandSPL = getBandSPL(sweep, band, smoothType);
+      
+      const bandPa = splToPa(bandSPL);
+      
+      data[band].spl[angleIdx] = parseFloat(bandSPL.toFixed(2));
+      data[band].pa[angleIdx] = parseFloat(bandPa.toFixed(4)); 
+      data[band].norm[angleIdx] = ''; 
+    });
+    updateBandHasData(band);
+    autoCalcNormBand(band);
+  });
+  
+  if (!currentBand) selectBand(BANDS[0]);
+  else buildTable();
+  renderAll();
+}
+
+function getBandSPL(sweep, band, smoothType) {
+  if (smoothType === "0") {
+    let closest = sweep[0];
+    let minDiff = Infinity;
+    for (let i = 0; i < sweep.length; i++) {
+      const diff = Math.abs(sweep[i].freq - band);
+      if (diff < minDiff) { minDiff = diff; closest = sweep[i]; }
+    }
+    return closest.spl;
+  } else {
+    const fraction = smoothType === "1" ? 3 : 1; 
+    const fLow = band / Math.pow(2, 1 / (2 * fraction));
+    const fHigh = band * Math.pow(2, 1 / (2 * fraction));
+    
+    let sumEnergy = 0;
+    let count = 0;
+    for (let i = 0; i < sweep.length; i++) {
+      if (sweep[i].freq >= fLow && sweep[i].freq <= fHigh) {
+        sumEnergy += Math.pow(10, sweep[i].spl / 10);
+        count++;
+      }
+    }
+    return count > 0 ? 10 * Math.log10(sumEnergy / count) : getBandSPL(sweep, band, "0");
+  }
+}
+
+// ─── VISTAS Y RENDERIZADO ─────────────────────────────────────────
+function toggleOverlay() {
+  const on = document.getElementById('cfgOverlay').checked;
+  document.getElementById('overlayLegend').style.display = on ? 'block' : 'none';
+  if (on) buildOverlayLegend();
+  renderAll();
+}
+
+function buildOverlayLegend() {
+  const grid = document.getElementById('overlayGrid');
+  grid.innerHTML = '';
+  BANDS.forEach((b, i) => {
+    const item = document.createElement('div');
+    item.className = 'overlay-item';
+    const dot = document.createElement('span');
+    dot.className = 'color-dot';
+    dot.style.background = BAND_COLORS[i];
+    const label = document.createElement('span');
+    label.textContent = BAND_LABELS[i];
+    item.appendChild(dot);
+    item.appendChild(label);
+    grid.appendChild(item);
+  });
+}
+
+function setView(v) {
+  currentView = v;
+  ['polar','cartesian','waterfall'].forEach(name => {
+    const btn = document.getElementById('vb' + name.charAt(0).toUpperCase() + name.slice(1));
+    if (btn) btn.classList.toggle('active', name === v);
+  });
+  renderAll();
+}
+
+function renderAll() {
+  const overlay = document.getElementById('cfgOverlay').checked;
+  const mode = document.getElementById('cfgMode').value;
+  const scale = parseInt(document.getElementById('cfgScale').value);
+  const activeBands = BANDS.filter(b => data[b].spl.some(v => v !== ''));
+
+  if (!activeBands.length && !currentBand) {
+    document.getElementById('emptyState').style.display = 'block';
+    document.getElementById('polarCanvas').style.display = 'none';
+    return;
+  }
+
+  document.getElementById('emptyState').style.display = 'none';
+  const canvas = document.getElementById('polarCanvas');
+  canvas.style.display = 'block';
+
+  const area = document.getElementById('canvasArea');
+  const size = Math.min(area.clientWidth - 40, area.clientHeight - 40, 700);
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, size, size);
+
+  if (currentView === 'polar') {
+    if (overlay && activeBands.length > 1) {
+      drawPolarBase(ctx, size, scale);
+      activeBands.forEach((b, i) => drawPolarData(ctx, size, scale, data[b], BAND_COLORS[BANDS.indexOf(b)], mode, 1.5));
+    } else if (currentBand) {
+      drawPolarBase(ctx, size, scale);
+      drawPolarData(ctx, size, scale, data[currentBand], BAND_COLORS[BANDS.indexOf(currentBand)], mode, 2);
+    }
+  } else if (currentView === 'cartesian') {
+    drawCartesian(ctx, size, scale, overlay, activeBands, mode);
+  } else if (currentView === 'waterfall') {
+    drawWaterfall(ctx, size, activeBands, mode);
+  }
+
+  updateStats();
+}
+
+function drawPolarBase(ctx, size, scale) {
+  const cx = size / 2, cy = size / 2;
+  const R = size * 0.42;
+
+  ctx.fillStyle = '#0d1016';
+  ctx.fillRect(0, 0, size, size);
+
+  const rings = 5;
+  for (let r = 1; r <= rings; r++) {
+    const rr = R * (r / rings);
+    ctx.beginPath();
+    ctx.arc(cx, cy, rr, 0, Math.PI * 2);
+    ctx.strokeStyle = r === rings ? '#2a3040' : '#1c2230';
+    ctx.lineWidth = r === rings ? 1.5 : 1;
+    ctx.stroke();
+
+    const dbLabel = Math.round(-scale * (1 - r/rings));
+    ctx.fillStyle = '#3a4a60';
+    ctx.font = "10px IBM Plex Mono, monospace";
+    ctx.textAlign = 'center';
+    ctx.fillText(dbLabel + ' dB', cx + 3, cy - rr + 13);
+  }
+
+  for (let a = 0; a < 360; a += 30) {
+    const rad = (a - 90) * Math.PI / 180;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(cx + Math.cos(rad) * R, cy + Math.sin(rad) * R);
+    ctx.strokeStyle = a % 90 === 0 ? '#2a3a50' : '#1a2535';
+    ctx.lineWidth = a % 90 === 0 ? 1 : 0.7;
+    ctx.stroke();
+
+    const labelR = R + 18;
+    const lx = cx + Math.cos(rad) * labelR;
+    const ly = cy + Math.sin(rad) * labelR;
+    
+    ctx.fillStyle = a === 0 ? '#00d4a0' : '#4a5a70';
+    ctx.font = a === 0 ? "bold 11px IBM Plex Mono, monospace" : "10px IBM Plex Mono, monospace";
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(a + '°', lx, ly);
+  }
+
+  ctx.fillStyle = '#3a4a60';
+  ctx.font = "9px IBM Plex Mono, monospace";
+  ctx.textAlign = 'left';
+  ctx.fillText(`Escala: ±${scale} dB`, 10, size - 10);
+
+  const src = document.getElementById('cfgSource').value;
+  if (src) {
+    ctx.fillStyle = '#5a6a80';
+    ctx.textAlign = 'right';
+    ctx.fillText(src, size - 10, size - 10);
+  }
+}
+
+function drawPolarData(ctx, size, scale, d, color, mode, lineWidth) {
+  const cx = size / 2, cy = size / 2;
+  const R = size * 0.42;
+
+  const vals = mode === 'normalized' ? d.norm : d.spl;
+  const filled = vals.map((v, i) => ({ angle: ANGLES[i], val: v })).filter(p => p.val !== '');
+  if (filled.length < 2) return;
+
+  const maxVal = mode === 'normalized' ? 0 : Math.max(...filled.map(p => p.val));
+
+  function toXY(angle, val) {
+    const dBRel = mode === 'normalized' ? val : (val - maxVal);
+    const clipped = Math.max(-scale, Math.min(0, dBRel));
+    const rr = R * (1 + clipped / scale);
+    const rad = (angle - 90) * Math.PI / 180;
+    return { x: cx + Math.cos(rad) * rr, y: cy + Math.sin(rad) * rr };
+  }
+
+  ctx.beginPath();
+  filled.forEach((p, i) => {
+    const pt = toXY(p.angle, p.val);
+    if (i === 0) ctx.moveTo(pt.x, pt.y);
+    else ctx.lineTo(pt.x, pt.y);
+  });
+  ctx.closePath();
+  ctx.fillStyle = color + '22';
+  ctx.fill();
+
+  ctx.beginPath();
+  filled.forEach((p, i) => {
+    const pt = toXY(p.angle, p.val);
+    if (i === 0) ctx.moveTo(pt.x, pt.y);
+    else ctx.lineTo(pt.x, pt.y);
+  });
+  ctx.closePath();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = lineWidth;
+  ctx.lineJoin = 'round';
+  ctx.shadowColor = color;
+  ctx.shadowBlur = 6;
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+
+  filled.forEach(p => {
+    const pt = toXY(p.angle, p.val);
+    ctx.beginPath();
+    ctx.arc(pt.x, pt.y, 2.5, 0, Math.PI * 2);
+    ctx.fillStyle = color;
+    ctx.fill();
+  });
+}
+
+function drawCartesian(ctx, size, scale, overlay, activeBands, mode) {
+  const margin = { top: 30, right: 30, bottom: 50, left: 55 };
+  const w = size - margin.left - margin.right;
+  const h = size - margin.top - margin.bottom;
+
+  ctx.fillStyle = '#0d1016';
+  ctx.fillRect(0, 0, size, size);
+
+  for (let i = 0; i <= 5; i++) {
+    const y = margin.top + (h / 5) * i;
+    const dbVal = scale - (scale * 2 / 5) * i;
+    ctx.beginPath();
+    ctx.moveTo(margin.left, y);
+    ctx.lineTo(margin.left + w, y);
+    ctx.strokeStyle = '#1a2535';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.fillStyle = '#3a4a60';
+    ctx.font = '10px IBM Plex Mono, monospace';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    ctx.fillText((dbVal > 0 ? '+' : '') + dbVal, margin.left - 6, y);
+  }
+
+  for (let a = 0; a <= 360; a += 30) {
+    const x = margin.left + (a / 360) * w;
+    ctx.beginPath();
+    ctx.moveTo(x, margin.top);
+    ctx.lineTo(x, margin.top + h);
+    ctx.strokeStyle = a % 90 === 0 ? '#2a3a50' : '#151d2a';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.fillStyle = '#3a4a60';
+    ctx.font = '10px IBM Plex Mono, monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    ctx.fillText(a + '°', x, margin.top + h + 6);
+  }
+
+  const bandsToPlot = overlay ? activeBands : (currentBand ? [currentBand] : []);
+
+  bandsToPlot.forEach(b => {
+    const d = data[b];
+    const vals = mode === 'normalized' ? d.norm : d.spl;
+    const color = BAND_COLORS[BANDS.indexOf(b)];
+    const maxVal = mode === 'normalized' ? 0 : Math.max(...vals.filter(v => v !== ''));
+
+    ctx.beginPath();
+    let first = true;
+    ANGLES.forEach((angle, i) => {
+      if (vals[i] === '') return;
+      const dBRel = mode === 'normalized' ? vals[i] : (vals[i] - maxVal);
+      const clipped = Math.max(-scale, Math.min(scale, dBRel));
+      const x = margin.left + (angle / 360) * w;
+      const y = margin.top + h/2 - (clipped / scale) * (h/2);
+      if (first) { ctx.moveTo(x, y); first = false; }
+      else ctx.lineTo(x, y);
+    });
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2;
+    ctx.shadowColor = color;
+    ctx.shadowBlur = 4;
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+
+    const label = BAND_LABELS[BANDS.indexOf(b)];
+    ctx.fillStyle = color;
+    ctx.font = '10px IBM Plex Mono, monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText(label, margin.left + 6, margin.top + 10 + bandsToPlot.indexOf(b) * 14);
+  });
+
+  ctx.strokeStyle = '#2a3040';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(margin.left, margin.top);
+  ctx.lineTo(margin.left, margin.top + h);
+  ctx.lineTo(margin.left + w, margin.top + h);
+  ctx.stroke();
+
+  ctx.fillStyle = '#5a6a80';
+  ctx.font = '10px IBM Plex Mono, monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText('Ángulo (°)', margin.left + w/2, size - 8);
+  ctx.save();
+  ctx.rotate(-Math.PI/2);
+  ctx.fillText(mode === 'normalized' ? 'Nivel norm. (dB)' : 'SPL (dB)', -(margin.top + h/2), 12);
+  ctx.restore();
+}
+
+function drawWaterfall(ctx, size, activeBands, mode) {
+  if (!activeBands.length) {
+    ctx.fillStyle = '#0d1016';
+    ctx.fillRect(0, 0, size, size);
+    ctx.fillStyle = '#3a4a60';
+    ctx.font = '12px IBM Plex Mono, monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('Faltan datos para cascada', size/2, size/2);
+    return;
+  }
+
+  const margin = { top: 30, right: 30, bottom: 50, left: 55 };
+  const w = size - margin.left - margin.right;
+  const h = size - margin.top - margin.bottom;
+  const rowH = h / activeBands.length;
+
+  ctx.fillStyle = '#0d1016';
+  ctx.fillRect(0, 0, size, size);
+
+  activeBands.forEach((b, bi) => {
+    const d = data[b];
+    const vals = mode === 'normalized' ? d.norm : d.spl;
+    const color = BAND_COLORS[BANDS.indexOf(b)];
+    const rowTop = margin.top + bi * rowH;
+    const maxVal = Math.max(...vals.filter(v => v !== '') || [0]);
+    const minVal = Math.min(...vals.filter(v => v !== '') || [0]);
+    const range = maxVal - minVal || 1;
+
+    ctx.fillStyle = color;
+    ctx.font = 'bold 9px IBM Plex Mono, monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText(BAND_LABELS[BANDS.indexOf(b)], margin.left + 3, rowTop + 10);
+
+    ctx.strokeStyle = '#1a2535';
+    ctx.lineWidth = 0.5;
+    ctx.beginPath();
+    ctx.moveTo(margin.left, rowTop + rowH - 4);
+    ctx.lineTo(margin.left + w, rowTop + rowH - 4);
+    ctx.stroke();
+
+    ctx.beginPath();
+    let first = true;
+    const plotH = rowH - 16;
+    ANGLES.forEach((angle, i) => {
+      if (vals[i] === '') return;
+      const norm = (vals[i] - minVal) / range;
+      const x = margin.left + (angle / 360) * w;
+      const y = rowTop + 12 + plotH * (1 - norm * 0.9);
+      if (first) { ctx.moveTo(x, y); first = false; }
+      else ctx.lineTo(x, y);
+    });
+    
+    const lastAngle = ANGLES[ANGLES.length - 1];
+    ctx.lineTo(margin.left + (lastAngle / 360) * w, rowTop + rowH - 4);
+    ctx.lineTo(margin.left, rowTop + rowH - 4);
+    ctx.closePath();
+    ctx.fillStyle = color + '25';
+    ctx.fill();
+    
+    ctx.beginPath();
+    first = true;
+    ANGLES.forEach((angle, i) => {
+      if (vals[i] === '') return;
+      const norm = (vals[i] - minVal) / range;
+      const x = margin.left + (angle / 360) * w;
+      const y = rowTop + 12 + plotH * (1 - norm * 0.9);
+      if (first) { ctx.moveTo(x, y); first = false; }
+      else ctx.lineTo(x, y);
+    });
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  });
+
+  ctx.strokeStyle = '#2a3040';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(margin.left, margin.top + h);
+  ctx.lineTo(margin.left + w, margin.top + h);
+  ctx.stroke();
+  [0, 90, 180, 270, 360].forEach(a => {
+    const x = margin.left + (a / 360) * w;
+    ctx.fillStyle = '#3a4a60';
+    ctx.font = '10px IBM Plex Mono, monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(a + '°', x, margin.top + h + 15);
+  });
+}
+
+function updateStats() {
+  if (!currentBand) return;
+  const d = data[currentBand];
+  const splFilled = d.spl.map((v, i) => ({ v, a: ANGLES[i] })).filter(p => p.v !== '');
+
+  const label = BAND_LABELS[BANDS.indexOf(currentBand)];
+  document.getElementById('statBand').textContent = label;
+
+  if (!splFilled.length) {
+    ['statMax','statMin','statAngleMax','statDI','statQ'].forEach(id => document.getElementById(id).textContent = '-');
+    return;
+  }
+
+  const maxEntry = splFilled.reduce((m, p) => p.v > m.v ? p : m);
+  const minEntry = splFilled.reduce((m, p) => p.v < m.v ? p : m);
+  document.getElementById('statMax').textContent = maxEntry.v.toFixed(1) + ' dB';
+  document.getElementById('statAngleMax').textContent = maxEntry.a + '°';
+  document.getElementById('statMin').textContent = minEntry.v.toFixed(1) + ' dB';
+
+  // ── Cálculo de Q y DI según diapositivas ──────────────────────
+  // Función de directividad: D(θ) = p(θ) / p_max  (lineal, 0..1)
+  // ID(θ,φ) = 20·log10(p(θ,φ)/p_ma)   → dB, como en diap. 32
+  // DI = 10·log10(Q)                    → diap. 32
+  // Q  = 10^(DI/10)                     → diap. 32
+  //
+  // Q físico = 2π / ∫₀^{2π} |D(θ)|² dθ
+  // (plano horizontal, simetría azimutal, integración de Riemann)
+  //
+  // El paso angular Δθ de cada punto se calcula a partir de los
+  // ángulos vecinos para manejar datos espaciados irregularmente.
+
+  const pMax = Math.pow(10, maxEntry.v / 20); // presión lineal del máximo
+
+  // Ordenar puntos por ángulo
+  const sorted = [...splFilled].sort((a, b) => a.a - b.a);
+  const n = sorted.length;
+
+  // Calcular Δθ de cada punto como semisuma de distancias a vecinos
+  // (regla del punto medio), con cierre del círculo
+  function angularStep(i) {
+    const prev = (i === 0) ? sorted[n-1].a - 360 : sorted[i-1].a;
+    const next = (i === n-1) ? sorted[0].a + 360 : sorted[i+1].a;
+    return ((sorted[i].a - prev) / 2 + (next - sorted[i].a) / 2) * Math.PI / 180;
+  }
+
+  let integralD2 = 0;
+  sorted.forEach((p, i) => {
+    const pLin = Math.pow(10, p.v / 20);
+    const D = pLin / pMax;
+    integralD2 += D * D * angularStep(i);
+  });
+
+  const Q  = (2 * Math.PI) / integralD2;
+  const DI = 10 * Math.log10(Q);
+
+  document.getElementById('statDI').textContent = DI.toFixed(2) + ' dB';
+  document.getElementById('statQ').textContent = Q.toFixed(2);
+}
+
+// ─── DESCARGA Y EXPORTACIÓN ───────────────────────────────────────
+function exportPNG() {
+  const canvas = document.getElementById('polarCanvas');
+  if (canvas.style.display === 'none') { showToast('Genera un diagrama primero', true); return; }
+  const link = document.createElement('a');
+  const band = currentBand ? BAND_LABELS[BANDS.indexOf(currentBand)] : 'directivity';
+  link.download = `directivity_${band}_${Date.now()}.png`;
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+  showToast('PNG exportado');
+}
+
+function exportCSV() {
+  if (!currentBand) { showToast('Selecciona una banda', true); return; }
+  const d = data[currentBand];
+  const label = BAND_LABELS[BANDS.indexOf(currentBand)];
+  let csv = `Grados,SPL(dB),Presion(Pa),Norm.Diag.Polar\n`;
+  ANGLES.forEach((a, i) => {
+    csv += `${a},${d.spl[i] !== '' ? d.spl[i] : ''},${d.pa[i] !== '' ? d.pa[i] : ''},${d.norm[i] !== '' ? d.norm[i] : ''}\n`;
+  });
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const link = document.createElement('a');
+  link.download = `directivity_${label}.csv`;
+  link.href = URL.createObjectURL(blob);
+  link.click();
+  showToast('CSV estructurado listo');
+}
+
+function showToast(msg, error = false) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (error ? ' error' : '');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.className = 'toast', 2800);
+}
+
+window.addEventListener('resize', () => renderAll());
+init();
+</script>
+</body>
+</html>
